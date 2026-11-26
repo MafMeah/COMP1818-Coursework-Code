@@ -1,0 +1,16 @@
+\begin{tabular}{lccccc}
+\toprule
+Model & Accuracy & Macro-P & Macro-R & Macro-F1 [95\% CI] & F1 neg/neu/pos \\
+\midrule
+Majority class & 0.333 & 0.111 & 0.333 & 0.167 [0.164, 0.170] & 0.50/0.00/0.00 \\
+Uniform random & 0.329 & 0.329 & 0.329 & 0.329 [0.320, 0.338] & 0.33/0.33/0.33 \\
+VADER (default thresholds) & 0.501 & 0.506 & 0.501 & 0.455 [0.446, 0.463] & 0.53/0.21/0.62 \\
+VADER (tuned thresholds) & 0.545 & 0.541 & 0.545 & 0.542 [0.533, 0.551] & 0.62/0.39/0.62 \\
+TF-IDF + LogReg & 0.729 & 0.731 & 0.729 & 0.730 [0.722, 0.737] & 0.73/0.63/0.83 \\
+Hybrid TF-IDF + VADER & 0.725 & 0.726 & 0.725 & 0.725 [0.718, 0.734] & 0.73/0.62/0.83 \\
+\textbf{DistilBERT (fine-tuned)} & 0.753 & 0.757 & 0.753 & 0.755 [0.748, 0.762] & 0.76/0.65/0.86 \\
+\midrule
+VADER, reported in~\cite{shobayo2024customer} & 0.46 & 0.50 & 0.47 & 0.41 & -- \\
+BERT, reported in~\cite{shobayo2024customer} & 0.66 & 0.67 & 0.66 & 0.63 & -- \\
+\bottomrule
+\end{tabular}

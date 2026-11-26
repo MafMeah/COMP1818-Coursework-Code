@@ -1,0 +1,7 @@
+model_a,model_b,mcnemar_p
+distilbert,majority,0.0
+distilbert,random,0.0
+distilbert,vader_default,0.0
+distilbert,vader_tuned,0.0
+distilbert,tfidf_lr,4.09300411888723e-11
+distilbert,hybrid,1.8391278971372357e-13

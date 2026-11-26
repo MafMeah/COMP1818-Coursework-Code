@@ -1,0 +1,102 @@
+Arguments: {'data': 'Amazon_Fashion.jsonl', 'per_class': 20000, 'max_features': 200000, 'seed': 42}
+Loaded 2500939 reviews; dropped 2426 empty, 271633 duplicate texts
+Class counts before balancing: negative=448673, neutral=231950, positive=1546257
+Balanced to 20000 reviews per class (60000 total)
+Split sizes: train=42000, val=6000, test=12000
+Loaded 2500939 reviews; dropped 2426 empty, 271633 duplicate texts
+Class counts before balancing: negative=448673, neutral=231950, positive=1546257
+Balanced to 20000 reviews per class (60000 total)
+Split sizes: train=42000, val=6000, test=12000
+VADER scored train (42000 reviews) in 12.7s
+VADER scored val (6000 reviews) in 1.8s
+VADER scored test (12000 reviews) in 3.6s
+VADER tuned thresholds lo=0.1, hi=0.7 (val macro-F1=0.539)
+  TF-IDF ngram=(1, 1) C=0.25: val macro-F1=0.7103 (1s)
+VADER scored train (42000 reviews) in 12.7s
+  TF-IDF ngram=(1, 1) C=1.0: val macro-F1=0.7073 (2s)
+VADER scored val (6000 reviews) in 1.7s
+  TF-IDF ngram=(1, 1) C=4.0: val macro-F1=0.7011 (3s)
+VADER scored test (12000 reviews) in 3.5s
+VADER tuned thresholds lo=0.1, hi=0.7 (val macro-F1=0.539)
+  TF-IDF ngram=(1, 1) C=0.25: val macro-F1=0.7103 (1s)
+  TF-IDF ngram=(1, 2) C=0.25: val macro-F1=0.7242 (4s)
+  TF-IDF ngram=(1, 1) C=1.0: val macro-F1=0.7073 (2s)
+  TF-IDF ngram=(1, 1) C=4.0: val macro-F1=0.7011 (3s)
+  TF-IDF ngram=(1, 2) C=1.0: val macro-F1=0.7305 (6s)
+  TF-IDF ngram=(1, 2) C=0.25: val macro-F1=0.7242 (4s)
+  TF-IDF ngram=(1, 2) C=4.0: val macro-F1=0.7241 (14s)
+  TF-IDF ngram=(1, 2) C=1.0: val macro-F1=0.7305 (8s)
+TF-IDF + LR best: {'ngram': [1, 2], 'C': 1.0} (val macro-F1=0.7305)
+  TF-IDF ngram=(1, 2) C=4.0: val macro-F1=0.7241 (13s)
+  Hybrid w=0.5 C=0.5: val macro-F1=0.7260
+TF-IDF + LR best: {'ngram': [1, 2], 'C': 1.0} (val macro-F1=0.7305)
+  Hybrid w=0.5 C=0.5: val macro-F1=0.7260
+  Hybrid w=0.5 C=1.0: val macro-F1=0.7287
+  Hybrid w=0.5 C=1.0: val macro-F1=0.7287
+  Hybrid w=0.5 C=2.0: val macro-F1=0.7290
+  Hybrid w=1.0 C=0.5: val macro-F1=0.7249
+  Hybrid w=0.5 C=2.0: val macro-F1=0.7290
+  Hybrid w=1.0 C=0.5: val macro-F1=0.7249
+  Hybrid w=1.0 C=1.0: val macro-F1=0.7290
+  Hybrid w=1.0 C=1.0: val macro-F1=0.7290
+  Hybrid w=1.0 C=2.0: val macro-F1=0.7307
+  Hybrid w=1.0 C=2.0: val macro-F1=0.7307
+  Hybrid w=2.0 C=0.5: val macro-F1=0.7253
+  Hybrid w=2.0 C=0.5: val macro-F1=0.7253
+  Hybrid w=2.0 C=1.0: val macro-F1=0.7292
+  Hybrid w=2.0 C=1.0: val macro-F1=0.7292
+  Hybrid w=2.0 C=2.0: val macro-F1=0.7305
+  Hybrid w=2.0 C=2.0: val macro-F1=0.7305
+  Hybrid w=4.0 C=0.5: val macro-F1=0.7253
+  Hybrid w=4.0 C=0.5: val macro-F1=0.7253
+  Hybrid w=4.0 C=1.0: val macro-F1=0.7289
+  Hybrid w=4.0 C=1.0: val macro-F1=0.7289
+  Hybrid w=4.0 C=2.0: val macro-F1=0.7294
+Hybrid best: {'vader_weight': 1.0, 'C': 2.0} (val macro-F1=0.7307)
+  Hybrid w=4.0 C=2.0: val macro-F1=0.7294
+Hybrid best: {'vader_weight': 1.0, 'C': 2.0} (val macro-F1=0.7307)
+
+                      name  accuracy  macro_f1  f1_ci_low  f1_ci_high  f1_negative  f1_neutral  f1_positive
+            Majority class     0.333     0.167      0.164       0.170        0.500       0.000        0.000
+            Uniform random     0.329     0.329      0.320       0.338        0.328       0.326        0.333
+VADER (default thresholds)     0.501     0.455      0.446       0.463        0.531       0.212        0.621
+  VADER (tuned thresholds)     0.545     0.542      0.533       0.551        0.620       0.391        0.616
+           TF-IDF + LogReg     0.729     0.730      0.722       0.737        0.734       0.628        0.826
+     Hybrid TF-IDF + VADER     0.725     0.725      0.718       0.734        0.729       0.618        0.829
+Best model: tfidf_lr; McNemar p-values written to significance.csv
+Done. Next: python finetune_distilbert.py (GPU), then python make_figures.py
+
+                      name  accuracy  macro_f1  f1_ci_low  f1_ci_high  f1_negative  f1_neutral  f1_positive
+            Majority class     0.333     0.167      0.164       0.170        0.500       0.000        0.000
+            Uniform random     0.329     0.329      0.320       0.338        0.328       0.326        0.333
+VADER (default thresholds)     0.501     0.455      0.446       0.463        0.531       0.212        0.621
+  VADER (tuned thresholds)     0.545     0.542      0.533       0.551        0.620       0.391        0.616
+           TF-IDF + LogReg     0.729     0.730      0.722       0.737        0.734       0.628        0.826
+     Hybrid TF-IDF + VADER     0.725     0.725      0.718       0.734        0.729       0.618        0.829
+Best model: tfidf_lr; McNemar p-values written to significance.csv
+Done. Next: python finetune_distilbert.py (GPU), then python make_figures.py
+DistilBERT args: {'model': 'distilbert-base-uncased', 'max_train': 30000, 'epochs': 2, 'lr': 2e-05, 'batch': 32, 'max_len': 128, 'warmup': 0.06, 'weight_decay': 0.01, 'seed': 42} | device=cpu
+WARNING: no GPU found, this will be very slow. Use Colab or a GPU.
+DistilBERT training on 30000 reviews; val=6000, test=12000
+DistilBERT args: {'model': 'distilbert-base-uncased', 'max_train': 30000, 'epochs': 2, 'lr': 2e-05, 'batch': 32, 'max_len': 128, 'warmup': 0.06, 'weight_decay': 0.01, 'seed': 42} | device=cuda
+DistilBERT training on 30000 reviews; val=6000, test=12000
+  epoch 1 step 200/938 loss=0.8484
+  epoch 1 step 400/938 loss=0.7414
+  epoch 1 step 600/938 loss=0.6972
+  epoch 1 step 800/938 loss=0.6709
+Epoch 1: train loss=0.6585, val macro-F1=0.7400 (102s)
+  epoch 2 step 200/938 loss=0.5198
+  epoch 2 step 400/938 loss=0.5185
+  epoch 2 step 600/938 loss=0.5186
+  epoch 2 step 800/938 loss=0.5158
+Epoch 2: train loss=0.5117, val macro-F1=0.7642 (104s)
+
+                      name  accuracy  macro_f1  f1_ci_low  f1_ci_high  f1_negative  f1_neutral  f1_positive
+            Majority class     0.333     0.167      0.164       0.170        0.500       0.000        0.000
+            Uniform random     0.329     0.329      0.320       0.338        0.328       0.326        0.333
+VADER (default thresholds)     0.501     0.455      0.446       0.463        0.531       0.212        0.621
+  VADER (tuned thresholds)     0.545     0.542      0.533       0.551        0.620       0.391        0.616
+           TF-IDF + LogReg     0.729     0.730      0.722       0.737        0.734       0.628        0.826
+     Hybrid TF-IDF + VADER     0.725     0.725      0.718       0.734        0.729       0.618        0.829
+   DistilBERT (fine-tuned)     0.753     0.755      0.748       0.762        0.756       0.651        0.857
+Best model: distilbert; McNemar p-values written to significance.csv

@@ -1,0 +1,332 @@
+% =====================================================================
+%  COMP1818 -- Sentiment Analysis of Amazon Fashion Reviews
+%  Built on the module LaTeX template (COMPXXXX.cls).
+%  Remaining red [TODO] items: name, email, code link.
+%
+%  Build: run the code in code/ first (see README.md), then
+%         latexmk -pdf main.tex
+%  Table 1 and Figures 1-3 are read from code/results/ and figures/.
+% =====================================================================
+\documentclass{COMPXXXX}
+\usepackage{times}
+\usepackage{graphicx}
+\usepackage{latexsym}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\graphicspath{{figures/}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+% Include a figure if make_figures.py has produced it, else show a box.
+\newcommand{\fig}[2]{\IfFileExists{figures/#2.pdf}{\includegraphics[width=#1\linewidth]{#2}}%
+  {\fbox{\parbox{#1\linewidth}{\centering\vspace{1cm}\todo{run make\_figures.py}\vspace{1cm}}}}}
+
+\begin{document}
+
+\title{Rules, Words or Context? Comparing Lexicon-Based, Classical and
+Transformer Sentiment Classifiers on Amazon Fashion Reviews}
+
+\author{\todo{Firstname Surname}\institute{School of Computing and
+Mathematical Sciences, University of Greenwich, London SE10 9LS, UK,
+email: \todo{id}@greenwich.ac.uk}}
+
+\maketitle
+\bibliographystyle{COMPXXXX}
+
+\begin{abstract}
+This work reproduces and extends a recent comparison of sentiment tools on
+Amazon Fashion reviews~\cite{shobayo2024customer}, which reported that the
+rule-based VADER lexicon reached a macro-F1 of only 0.41 on three-class
+(negative, neutral, positive) classification. Using 60,000 balanced,
+de-duplicated reviews from the 2023 Amazon Fashion release, we compare
+trivial baselines, VADER with default and tuned decision thresholds, TF-IDF
+with logistic regression, a hybrid of TF-IDF and VADER features, and a
+fine-tuned DistilBERT model. Tuning VADER's thresholds raises its macro-F1
+from 0.455 to 0.542, but every machine-learning model is far stronger: TF-IDF
+reaches 0.730 and DistilBERT 0.755, the best result and a statistically
+significant gain. Adding VADER scores to TF-IDF gives no significant
+improvement. The neutral class remains the hardest for every model.
+\end{abstract}
+
+% ---------------------------------------------------------------------
+\section{Introduction}
+Online reviews shape purchasing decisions, and retailers need to read
+customer opinion at a scale no human team can manage. Sentiment analysis
+became a practical application as AI techniques matured: hand-built
+lexicons and rules came first, then supervised models trained on labelled
+text, and most recently pre-trained transformers that model words in
+context. Each step changed what a deployed system needs in terms of data,
+compute and expertise.
+
+Shobayo et al.~\cite{shobayo2024customer} compared VADER, BERT and the
+GooglePaLM large language model on Amazon Fashion reviews. Their study
+leaves three gaps: it does not state how VADER scores were mapped to
+classes, it does not say whether BERT was fine-tuned, and it reports no
+trivial baselines or classical machine-learning models. This work asks how
+far a symbolic, rule-based method can be pushed by tuning, and how it
+compares with learned models under a sound evaluation. Our contributions are
+(i) a reproducible pipeline with trivial baselines, bootstrap confidence
+intervals and significance tests; (ii) validation-tuned VADER thresholds;
+and (iii) a hybrid model that combines rule-based and learned features.
+
+% ---------------------------------------------------------------------
+\section{Background and related work}
+\textbf{Symbolic approach.} VADER~\cite{hutto2014vader} scores text with a
+human-rated lexicon and grammatical rules for negation, intensifiers and
+punctuation, and combines them into a compound score $c\in[-1,1]$. It needs
+no training data and every decision can be traced to a rule, but its lexicon
+was built for social media and does not adapt to a new domain.
+
+\textbf{Machine-learning approaches.} Classical models such as logistic
+regression over TF-IDF features learn domain vocabulary from labelled data
+but treat text as a bag of words. Transformers such as
+DistilBERT~\cite{sanh2019distilbert}, a smaller distilled version of BERT,
+model each word in context and are adapted to a task by fine-tuning.
+
+\textbf{Recent studies.} Shobayo et al.~\cite{shobayo2024customer} found
+that on Amazon Fashion reviews BERT reached a macro-F1 of 0.63 and VADER
+0.41, with all models struggling on neutral reviews. Mara et
+al.~\cite{mara2025efficacy} compared VADER and BERT on e-commerce reviews and
+found that the two tools agreed only weakly and neither matched star ratings
+closely, and they suggest hybrid models. Parvathy et
+al.~\cite{parvathy2025hybrid} combined lexicon scores with an ensemble of
+machine-learning classifiers on Amazon reviews and reported 2--5\% accuracy
+gains, while Sorour et al.~\cite{sorour2024hybrid} reported high accuracy
+with a hybrid CNN--LSTM over word embeddings. Hybrids are therefore a common
+recommendation, which this work tests directly.
+
+% ---------------------------------------------------------------------
+\section{Methodology}
+\subsection{Dataset}
+The base paper used the 2018 Amazon Fashion data~\cite{ni2019justifying}; we
+use the newer Amazon Reviews 2023 release~\cite{hou2024amazon}
+(2,500,939 Fashion reviews). Following~\cite{shobayo2024customer}, ratings
+below 3 are negative, 3 is neutral and above 3 is positive. We removed
+2,426 empty reviews and 271,633 exact duplicate texts, so that no review can
+appear in both training and test data, a leakage risk the base paper does
+not discuss. The remaining classes are highly imbalanced (448,673 negative,
+231,950 neutral, 1,546,257 positive), so each was randomly down-sampled to
+20,000 reviews. The 60,000 reviews were split, stratified by class, into
+42,000 training, 6,000 validation and 12,000 test reviews (seed 42).
+
+\subsection{Models}
+All tuning used validation macro-F1; the test set was used once.
+\begin{itemize}
+\item \textbf{Trivial baselines:} always predicting the majority class, and
+predicting uniformly at random.
+\item \textbf{VADER (default):} the authors' recommended thresholds,
+$\theta_-=-0.05$ and $\theta_+=0.05$, in Eq.~(\ref{eq:vader}).
+\item \textbf{VADER (tuned):} $\theta_-$ and $\theta_+$ chosen by grid
+search over $[-0.95, 0.95]$ in steps of 0.05; the best pair was
+$\theta_-=0.10$, $\theta_+=0.70$.
+\item \textbf{TF-IDF + LogReg:} sublinear TF-IDF (minimum document
+frequency 2, up to 200,000 features) with multinomial logistic regression
+(Eq.~\ref{eq:logreg}). A grid over unigrams or unigrams+bigrams and
+$C\in\{0.25, 1, 4\}$ selected bigrams with $C=1$.
+\item \textbf{Hybrid:} the TF-IDF vector concatenated with VADER's four
+scores (negative, neutral, positive, compound), standardised and multiplied
+by a weight $w$. A grid over $w\in\{0.5,1,2,4\}$ and three values of $C$
+selected $w=1$, $C=2$.
+\item \textbf{DistilBERT:} \texttt{distilbert-base-uncased} with a
+classification head, fine-tuned on a balanced 30,000-review subset of the
+training data for 2 epochs (AdamW, learning rate $2\times10^{-5}$, batch 32,
+maximum 128 tokens, 6\% linear warm-up, weight decay 0.01) on a Google Colab
+T4 GPU (about 100\,s per epoch). The epoch with the best validation
+macro-F1 was kept.
+\end{itemize}
+
+VADER's compound score $c$ is mapped to a class by
+\begin{equation}
+  \hat{y} = \begin{cases}
+  \text{negative} & c \le \theta_-\\
+  \text{neutral}  & \theta_- < c < \theta_+\\
+  \text{positive} & c \ge \theta_+
+  \end{cases}
+  \label{eq:vader}
+\end{equation}
+and logistic regression predicts class $k$ from features $\mathbf{x}$ with
+\begin{equation}
+  P(y=k \mid \mathbf{x}) =
+  \frac{\exp(\mathbf{w}_k^{\top}\mathbf{x} + b_k)}
+       {\sum_{j}\exp(\mathbf{w}_j^{\top}\mathbf{x} + b_j)},
+  \label{eq:logreg}
+\end{equation}
+where $C$ is the inverse strength of the L2 penalty on the weights.
+
+\subsection{Evaluation metrics}
+Because this is a balanced three-class classification task, we report
+accuracy, macro-precision, macro-recall and macro-F1, where for each class
+$c$
+\begin{equation}
+  \mathrm{F1}_c = \frac{2\,P_c R_c}{P_c + R_c}, \qquad
+  \text{Macro-F1} = \frac{1}{|C|}\sum_{c\in C}\mathrm{F1}_c ,
+  \label{eq:f1}
+\end{equation}
+with precision $P_c$ and recall $R_c$. Macro-F1 is the main metric because
+it weights the hard neutral class equally with the others; accuracy alone
+can hide a model that ignores one class, as the majority baseline shows.
+Uncertainty is estimated with 1{,}000 bootstrap resamples of the test set
+(95\% confidence interval), and pairs of models are compared with an exact
+McNemar test on their per-review errors.
+
+% ---------------------------------------------------------------------
+\section{Experiments and results}
+Table~\ref{tab:results} and Figure~\ref{fig:f1} give the test results. The
+trivial baselines sit at chance level (macro-F1 0.167 and 0.329), which
+confirms that the pipeline does not leak label information. With its default
+thresholds VADER reaches 0.455, close to the 0.41 reported by Shobayo et
+al.~\cite{shobayo2024customer}, and its neutral F1 is only 0.21.
+
+Tuning the thresholds raised VADER's macro-F1 to 0.542 and its neutral F1 to
+0.39 (McNemar $p<10^{-15}$). The tuned neutral band, $0.10<c<0.70$, lies
+entirely on the positive side of zero. Figure~\ref{fig:vader} shows why:
+VADER gives most neutral and many negative reviews a positive compound
+score, so with the default thresholds 67\% of neutral and 37\% of negative
+reviews were labelled positive.
+
+All machine-learning models clearly beat the symbolic approach. TF-IDF with
+logistic regression reached 0.730, and DistilBERT reached 0.755 [0.748,
+0.762], the best result; its advantage over TF-IDF is significant (McNemar
+$p=4\times10^{-11}$). DistilBERT's validation macro-F1 rose from 0.740 after
+the first epoch to 0.764 after the second, so it had probably not yet
+converged. The hybrid model scored 0.725, slightly below TF-IDF alone; the
+difference is not significant ($p=0.12$), and on validation the two were
+almost identical (0.7307 and 0.7305).
+
+Figure~\ref{fig:cm} shows where DistilBERT goes wrong. Almost all errors are
+between neighbouring classes: only 1.4\% of negative reviews were predicted
+positive and 1.8\% of positive reviews negative, while 24\% of neutral
+reviews were predicted negative and 22\% of negative reviews neutral.
+
+\begin{table*}[t]
+\centering
+\caption{Test-set results for three-class sentiment classification of 12,000
+balanced Amazon Fashion reviews. Majority and Random are the trivial
+baselines; the two VADER rows are the symbolic, rule-based approach with
+default and validation-tuned thresholds (Eq.~\ref{eq:vader}); the remaining
+rows are machine-learning models. Macro metrics follow Eq.~(\ref{eq:f1}); the
+95\% confidence interval for macro-F1 comes from 1{,}000 bootstrap
+resamples. The best model is in bold. The last two rows are the figures
+reported by~\cite{shobayo2024customer} on the 2018 data with their own
+split, so they are not directly comparable.}
+\label{tab:results}
+\small
+\IfFileExists{code/results/metrics_table.tex}%
+  {\input{code/results/metrics_table.tex}}%
+  {\todo{run sentiment.py to generate this table}}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\fig{0.95}{f1_comparison}
+\caption{Test macro-F1 for every model in Table~\ref{tab:results}, generated
+directly with \texttt{matplotlib.pyplot.savefig}. Error bars are bootstrap
+95\% confidence intervals; colours separate trivial baselines, the symbolic
+(rule-based) approach and machine-learning models; the dashed line marks
+chance level (1/3) for three balanced classes. Every machine-learning model
+outperforms both VADER variants by more than 0.18.}
+\label{fig:f1}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\fig{0.75}{confusion_matrix}
+\caption{Row-normalised confusion matrix of the best model, fine-tuned
+DistilBERT, on the test set (rows: true class; columns: predicted class).
+Diagonal cells are per-class recall. Neutral has the lowest recall (0.66),
+and errors are almost always between neighbouring classes rather than
+between negative and positive.}
+\label{fig:cm}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\fig{0.95}{vader_compound}
+\caption{Distribution of the VADER compound score on the test set, split by
+true class. Dotted lines are VADER's default $\pm0.05$ thresholds
+(Eq.~\ref{eq:vader}). Neutral and many negative reviews receive positive
+scores, which is why the tuned thresholds ($\theta_-=0.10$,
+$\theta_+=0.70$) move the neutral band to the right of zero.}
+\label{fig:vader}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\section{Discussion}
+\textbf{Comparison with previous work.} Our default VADER result (0.455)
+is close to the base paper's 0.41, which suggests the reproduction is
+faithful despite the newer data. Our DistilBERT (0.755) is well above their
+BERT (0.63), even though DistilBERT is smaller and saw only 30,000 training
+reviews. The most likely reason is that our model was explicitly
+fine-tuned with a selected epoch, while the base paper does not say whether
+its BERT was. The comparison is indicative only: the data release, sample
+size, de-duplication and split all differ (Table~\ref{tab:results}).
+
+\textbf{Symbolic versus machine learning.} VADER needs no labelled data,
+runs on a CPU (about 13\,s for 42,000 reviews) and is fully interpretable,
+but it is biased towards positive scores on product reviews, where
+polite words such as ``nice'' appear even in complaints. Tuning only
+two thresholds recovered 0.09 of macro-F1, which shows that much of the
+base paper's poor VADER result came from an unsuitable decision rule rather
+than from the lexicon itself. Even so, the learned models gained a further
+0.19--0.21, because they learn this domain's vocabulary. The words that
+TF-IDF weights most heavily for the neutral class (``but'', ``however'',
+``ok'', ``though'', ``otherwise'') are hedging words that VADER barely
+scores, and the top negative words include ``returned'' and ``ripped'',
+which describe events rather than feelings. DistilBERT adds context on top,
+at the cost of a GPU, a far larger model and less transparent decisions.
+
+\textbf{Why the hybrid did not help.} Unlike~\cite{parvathy2025hybrid}, we
+found no gain from adding lexicon scores. The words VADER relies on, such as
+``great'' and ``terrible'', are already TF-IDF features, so its four scores
+add little new information. Prior hybrid gains may also depend on weaker
+learned components than a tuned bigram model.
+
+\textbf{Error analysis and limitations.} Mixed reviews such as ``Nice hat,
+little small for my liking'' (4 stars) or ``They feel great, but my heal is
+always slipping off'' (2 stars) are labelled neutral by TF-IDF; their star
+ratings depend on how much weight the customer gave each half. Some errors
+are label noise: ``Happy. Have not put it on yet'' was rated 1 star.
+Star ratings are therefore an imperfect proxy for sentiment, which limits
+any model, especially for neutral reviews. Other limitations are that the
+balanced sample used only 60,000 of 2.2 million reviews, that DistilBERT was
+trained on a subset for two epochs, that results come from one random seed,
+and that non-English reviews (e.g.\ in Spanish) were not handled.
+
+% ---------------------------------------------------------------------
+\section{Conclusion and future work}
+On three-class Amazon Fashion review sentiment, a rule-based lexicon is
+weak even when tuned (macro-F1 0.542), though tuning its thresholds is a
+cheap and significant improvement over the default rule used in the base
+paper. Learned models are far stronger: TF-IDF with logistic regression
+reaches 0.730 at little cost, and fine-tuned DistilBERT is best at 0.755.
+Combining VADER scores with TF-IDF brought no significant benefit, and
+neutral reviews remain the main source of error for every approach. Future
+work should fine-tune DistilBERT on all training data for more epochs,
+since validation performance was still rising; repeat the experiments over
+several seeds; treat ratings as ordered labels instead of three separate
+classes; and test large language models, as the base paper did, under the
+same evaluation.
+
+\subsection*{Reproducibility}
+\label{sec:repro}
+Code: \todo{\url{https://...}} \quad Dataset:
+\url{https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023}
+(\texttt{raw/review\_categories/Amazon\_Fashion.jsonl}).
+
+% ===== END OF 4-PAGE LIMIT -- everything below is excluded =====
+\section*{Reflection on the use of generative AI}
+I used Claude (Anthropic) to choose the topic, find the base paper, and
+generate the experiment code, the \LaTeX{} structure and a draft of this
+report's text. I ran all experiments myself, using Google Colab for the GPU
+step, and resolved setup problems such as package installation and
+GPU support. I checked every number in the text against the output files in
+\texttt{code/results/}, and checked each reference against its source. I
+corrected the dataset details after the AI's first suggested download link
+turned out not to work.
+
+\bibliography{references}
+
+\end{document}

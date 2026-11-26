@@ -1,0 +1,104 @@
+{
+  "vader_default": {
+    "lo": -0.05,
+    "hi": 0.05
+  },
+  "vader_tuned": {
+    "lo": 0.1,
+    "hi": 0.7,
+    "val_macro_f1": 0.5393006179101673
+  },
+  "tfidf_lr": {
+    "ngram": [
+      1,
+      2
+    ],
+    "C": 1.0,
+    "val_macro_f1": 0.7305090183973634
+  },
+  "hybrid": {
+    "vader_weight": 1.0,
+    "C": 2.0,
+    "val_macro_f1": 0.7307266193937814
+  },
+  "tfidf_top_features": {
+    "negative": [
+      "not",
+      "disappointed",
+      "broke",
+      "cheap",
+      "terrible",
+      "poor",
+      "very disappointed",
+      "even",
+      "horrible",
+      "no",
+      "returned",
+      "returning",
+      "return",
+      "ripped",
+      "at all"
+    ],
+    "neutral": [
+      "but",
+      "however",
+      "ok",
+      "okay",
+      "though",
+      "not",
+      "otherwise",
+      "unfortunately",
+      "three stars",
+      "little",
+      "somewhat",
+      "kinda",
+      "had to",
+      "kind of",
+      "was disappointed"
+    ],
+    "positive": [
+      "love",
+      "great",
+      "perfect",
+      "not too",
+      "beautiful",
+      "comfortable",
+      "loves",
+      "perfectly",
+      "well",
+      "awesome",
+      "excellent",
+      "good",
+      "nice",
+      "compliments",
+      "loved"
+    ]
+  },
+  "distilbert": {
+    "model": "distilbert-base-uncased",
+    "max_train": 30000,
+    "epochs": 2,
+    "lr": 2e-05,
+    "batch": 32,
+    "max_len": 128,
+    "warmup": 0.06,
+    "weight_decay": 0.01,
+    "seed": 42,
+    "best_val_macro_f1": 0.764203799322131,
+    "train_size": 30000,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.6585278752516074,
+        "val_macro_f1": 0.7399559466517657,
+        "seconds": 102.06797480583191
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.5117440451182791,
+        "val_macro_f1": 0.764203799322131,
+        "seconds": 103.9901373386383
+      }
+    ]
+  }
+}
